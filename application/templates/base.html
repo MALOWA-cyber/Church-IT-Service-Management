@@ -11,6 +11,7 @@
     <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">IT</span><span>Church IT Support</span></a>
     {% if g.user %}
     <div class="account">
+      {% if config.PUBLIC_DEMO %}<a href="{{ url_for('login') }}" style="color:white;font-weight:650">Switch demo role</a>{% endif %}
       {% if g.user.role_name in ["System Administrator","Church Management"] %}
       <a href="{{ url_for('reports') }}" style="color:white;font-weight:650">Service reports</a>
       {% endif %}
@@ -23,12 +24,13 @@
       <div><strong>{{ g.user.full_name }}</strong><small>{{ g.user.role_name }}</small></div>
       <form method="post" action="{{ url_for('logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="secondary" type="submit">Sign out</button>
+        <button class="secondary" type="submit">{{ 'Exit demo' if config.PUBLIC_DEMO else 'Sign out' }}</button>
       </form>
     </div>
     {% endif %}
   </header>
   <main class="{% block main_class %}main{% endblock %}">
+    {% if config.PUBLIC_DEMO and g.user %}<div class="alert success" role="status">Public demonstration · Read-only synthetic data. Switch roles to explore different permissions.</div>{% endif %}
     {% for category, message in get_flashed_messages(with_categories=true) %}
       <div class="alert {{ category }}" role="alert">{{ message }}</div>
     {% endfor %}

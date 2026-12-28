@@ -6,6 +6,7 @@ from functools import wraps
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.middleware.proxy_fix import ProxyFix
 import mysql.connector
 
 from db import connect, load_config
@@ -30,20 +31,36 @@ ROLE_SCOPE = {
     "Church Management": "Organization-wide aggregate reporting",
 }
 
+# Only these fictional seeded identities can be selected in the public demo.
+DEMO_ROLES = {
+    "Requester": "office@example.invalid",
+    "Technician": "media-tech@example.invalid",
+    "Department Supervisor": "media-supervisor@example.invalid",
+    "System Administrator": "admin@example.invalid",
+    "Church Management": "manager@example.invalid",
+}
+DEMO_GET_ENDPOINTS = frozenset({"index", "login", "dashboard", "ticket_detail", "assets", "users", "reports", "static", "health"})
+DEMO_POST_ENDPOINTS = frozenset({"demo_enter", "logout", "report_export"})
+
+
 def create_app():
     app = Flask(__name__)
     config = load_config()
+    public_demo = config["APP_MODE"] == "public_demo"
+    if public_demo:
+        # Railway terminates HTTPS; trust one forwarding proxy for scheme only.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
     app.config.update(
+        PUBLIC_DEMO=public_demo,
         SECRET_KEY=config["SECRET_KEY"],
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        # Local HTTP prototype only. Require Secure cookies and HTTPS in production.
-        SESSION_COOKIE_SECURE=False,
+        SESSION_COOKIE_SECURE=public_demo,
         PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
         MAX_CONTENT_LENGTH=64 * 1024,
     )
     CSRFProtect(app)
-    dummy_hash = generate_password_hash("not-a-real-user-password")
+    dummy_hash = None if public_demo else generate_password_hash("not-a-real-user-password")
 
     def get_db():
         if "db" not in g:
@@ -82,6 +99,25 @@ def create_app():
     @app.before_request
     def load_user():
         g.user = None
+        if public_demo:
+            # Deny by default, including GETs to editing forms and all mutation routes.
+            if request.endpoint is not None:
+                allowed = DEMO_GET_ENDPOINTS if request.method in ("GET", "HEAD") else DEMO_POST_ENDPOINTS if request.method == "POST" else frozenset()
+                if request.endpoint not in allowed:
+                    abort(403)
+            if request.endpoint in ("health", "static"):
+                return
+            role = session.get("demo_role")
+            if isinstance(role, str) and role in DEMO_ROLES:
+                result = rows("""SELECT u.user_id,u.full_name,u.email,u.department_id,
+                    r.role_name,d.department_name FROM users u
+                    JOIN roles r ON r.role_id=u.role_id JOIN departments d ON d.department_id=u.department_id
+                    WHERE u.email=%s AND r.role_name=%s""", (DEMO_ROLES[role], role))
+                if result:
+                    g.user = result[0]
+                else:
+                    session.clear()
+            return
         if session.get("user_id") is not None:
             result = rows(
                 """SELECT u.user_id, u.full_name, u.email, u.department_id, u.password_hash,
@@ -105,12 +141,38 @@ def create_app():
             return view(*args, **kwargs)
         return wrapped
 
+    @app.get("/health")
+    def health():
+        # Readiness checks the separate database and existence of all five seeded identities.
+        if public_demo:
+            for role, email in DEMO_ROLES.items():
+                if not rows("""SELECT u.user_id FROM users u JOIN roles r ON r.role_id=u.role_id
+                    WHERE u.email=%s AND r.role_name=%s""", (email, role)):
+                    return "Not ready", 503
+            if not rows("SELECT ticket_id FROM tickets LIMIT 1"):
+                return "Not ready", 503
+        return "OK", 200
+
+    @app.post("/demo/enter")
+    def demo_enter():
+        if not public_demo:
+            abort(404)
+        role = request.form.get("role", "")
+        if role not in DEMO_ROLES:
+            abort(400)
+        session.clear()
+        session["demo_role"] = role
+        session.permanent = True
+        return redirect(url_for("dashboard"))
+
     @app.get("/")
     def index():
         return redirect(url_for("dashboard" if g.user else "login"))
 
     @app.route("/login", methods=("GET", "POST"))
     def login():
+        if public_demo:
+            return render_template("demo_entry.html", roles=DEMO_ROLES)
         if g.user:
             return redirect(url_for("dashboard"))
         if request.method == "POST":
@@ -146,7 +208,8 @@ def create_app():
     def logout():
         user_id = g.user["user_id"]
         session.clear()
-        audit("LOGOUT", user_id)
+        if not public_demo:
+            audit("LOGOUT", user_id)
         return redirect(url_for("login"))
 
     def ticket_scope():
@@ -378,11 +441,15 @@ def create_app():
     def database_error(error):
         # Show no DB connection details or secrets to the browser.
         app.logger.error("Database request failed (error %s)", error.errno)
-        return render_template("error.html", message="Database unavailable. Check your local MySQL service."), 503
+        message = "Demo database temporarily unavailable. Please try again later." if public_demo else "Database unavailable. Check your local MySQL service."
+        return render_template("error.html", message=message), 503
 
     @app.after_request
     def security_headers(response):
         response.headers["Cache-Control"] = "no-store"
+        if public_demo:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+            response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'"

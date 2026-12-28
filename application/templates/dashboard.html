@@ -3,10 +3,10 @@
 {% block body %}
 <header class="page-head">
   <div><span class="eyebrow">{{ g.user.department_name }}</span><h1>Service dashboard</h1><p class="muted">{{ scope }}</p></div>
-  {% if role == "Requester" %}
+  {% if role == "Requester" and not config.PUBLIC_DEMO %}
   <a class="action-link" href="{{ url_for('new_ticket') }}">+ New support ticket</a>
   {% else %}
-  <span class="tag">Local prototype</span>
+  <span class="tag">{{ 'Public demo' if config.PUBLIC_DEMO else 'Local prototype' }}</span>
   {% endif %}
 </header>
 <section class="metrics" aria-label="Ticket metrics">

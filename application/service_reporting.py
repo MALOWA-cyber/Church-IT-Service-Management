@@ -1,7 +1,7 @@
 """Aggregate operational reports, authorized CSV export and audit logging."""
 import csv
 import io
-from flask import abort, g, render_template, Response, url_for
+from flask import abort, g, render_template, Response, url_for, current_app
 
 COMPLETED = ("Resolved", "Closed")
 STATUSES = ("Open", "Assigned", "In Progress", "Resolved", "Closed")
@@ -71,6 +71,10 @@ def register_report_routes(app,get_db,rows,login_required):
         for r in data:
             writer.writerow([csv_cell(r["department_name"]),r["total"],r["unresolved"],r["completed"],
                 r["rate"],r["critical_open"],r["high_open"],r["avg_hours"]])
+        # Public exports are read-only; no audit writes to the shared demo database.
+        if current_app.config["PUBLIC_DEMO"]:
+            return Response(buffer.getvalue().encode("utf-8-sig"), content_type="text/csv; charset=utf-8",
+                headers={"Content-Disposition":'attachment; filename="department_service_report.csv"'})
         db = get_db()
         cursor = db.cursor()
         try:
