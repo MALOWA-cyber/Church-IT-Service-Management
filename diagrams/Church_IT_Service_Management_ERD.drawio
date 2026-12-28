@@ -1,0 +1,189 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="core" name="1 — Core Tables">
+    <mxGraphModel dx="1520" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Entity-Relationship Diagram (ERD)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=27;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="40" y="18" width="1440" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Church IT Service and Support Management System — Core Tables" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=17;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1440" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="context" value="Winners Chapel International Minnesota | Proposed MySQL logical data model" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1440" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="roles" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;roles&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK role_id : INT&lt;br&gt;UQ role_name : VARCHAR(50)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="65" y="160" width="310" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="departments" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;departments&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK department_id : INT&lt;br&gt;UQ department_name : VARCHAR(100)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="65" y="400" width="310" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="categories" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;ticket_categories&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK category_id : INT&lt;br&gt;UQ category_name : VARCHAR(100)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="65" y="680" width="310" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;users&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK user_id : INT&lt;br&gt;FK role_id : INT → roles&lt;br&gt;FK department_id : INT → departments&lt;br&gt;UQ email : VARCHAR(255)&lt;br&gt;full_name : VARCHAR(120)&lt;br&gt;password_hash : VARCHAR(255)&lt;br&gt;is_active : BOOLEAN&lt;br&gt;created_at : DATETIME" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="475" y="155" width="365" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="assets" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;assets&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK asset_id : INT&lt;br&gt;FK department_id : INT → departments&lt;br&gt;UQ asset_tag : VARCHAR(50)&lt;br&gt;asset_name : VARCHAR(120)&lt;br&gt;asset_type : VARCHAR(80)&lt;br&gt;location : VARCHAR(120)&lt;br&gt;status : ENUM&lt;br&gt;created_at : DATETIME" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="475" y="780" width="365" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="tickets" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;tickets&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK ticket_id : INT&lt;br&gt;FK requester_id : INT → users&lt;br&gt;FK department_id : INT → departments&lt;br&gt;FK category_id : INT → ticket_categories&lt;br&gt;FK asset_id : INT → assets (nullable)&lt;br&gt;subject : VARCHAR(150)&lt;br&gt;description : TEXT&lt;br&gt;priority : ENUM&lt;br&gt;status : ENUM&lt;br&gt;resolution_summary : TEXT (nullable)&lt;br&gt;created_at : DATETIME&lt;br&gt;updated_at : DATETIME&lt;br&gt;resolved_at : DATETIME (nullable)&lt;br&gt;closed_at : DATETIME (nullable)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="335" width="445" height="425" as="geometry" />
+        </mxCell>
+        <mxCell id="r_u" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.5;entryY=0.25;" edge="1" parent="1" source="roles" target="users">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="425" y="219" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_u" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.33;entryY=0.72;" edge="1" parent="1" source="departments" target="users">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="425" y="439" />
+              <mxPoint x="425" y="338" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_t" value="routing department" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.6;entryY=0.33;" edge="1" parent="1" source="departments" target="tickets">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="471" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_a" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.9;entryY=0.25;" edge="1" parent="1" source="departments" target="assets">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="402" y="506" />
+              <mxPoint x="402" y="843" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c_t" value="category" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.50;entryY=0.70;" edge="1" parent="1" source="categories" target="tickets">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="925" y="739" />
+              <mxPoint x="925" y="633" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="u_t" value="requester" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;exitY=0.48;entryX=0.45;entryY=0;" edge="1" parent="1" source="users" target="tickets">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1210" y="277" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_t" value="optional equipment" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.42;entryY=0.9;" edge="1" parent="1" source="assets" target="tickets">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="958" y="887" />
+              <mxPoint x="958" y="717" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend:&lt;/b&gt; PK = primary key; FK = foreign key; UQ = unique. Crow's foot = zero or many child records; single bar = exactly one parent. A nullable FK permits zero or one parent. All other listed FKs are required." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;align=left;verticalAlign=middle;spacing=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="65" y="865" width="310" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="values" value="&lt;b&gt;Controlled values&lt;/b&gt;&lt;br&gt;Ticket priority: Critical, High, Medium, Low&lt;br&gt;Ticket status: Open, Assigned, In Progress, Resolved, Closed&lt;br&gt;Asset status: Operational, Maintenance, Retired&lt;br&gt;&lt;br&gt;Assignments, status history and audit logs appear on page 2." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;align=left;verticalAlign=middle;spacing=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="805" width="445" height="220" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="history" name="2 — Assignment and Audit History">
+    <mxGraphModel dx="1520" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Entity-Relationship Diagram (ERD)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=27;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="40" y="18" width="1440" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Church IT Service and Support Management System — Assignment and Audit History" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=17;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1440" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="context" value="Winners Chapel International Minnesota | Proposed MySQL logical data model" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1440" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="u1" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;users (reference)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK user_id : INT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="95" y="180" width="330" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;tickets (reference)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK ticket_id : INT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="95" y="335" width="330" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="assignments" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;ticket_assignments&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK assignment_id : INT&lt;br&gt;FK ticket_id : INT → tickets&lt;br&gt;FK assigned_to : INT → users&lt;br&gt;FK assigned_by : INT → users&lt;br&gt;assigned_at : DATETIME&lt;br&gt;ended_at : DATETIME (nullable)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="925" y="180" width="460" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="u_assigned_to" value="assigned_to" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.28;entryY=0.22;" edge="1" parent="1" source="u1" target="assignments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="665" y="210" />
+              <mxPoint x="665" y="228" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="u_assigned_by" value="assigned_by" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.66;entryY=0.48;" edge="1" parent="1" source="u1" target="assignments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="250" />
+              <mxPoint x="720" y="286" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_assignment" value="ticket_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.5;entryY=0.82;" edge="1" parent="1" source="t1" target="assignments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="388" />
+              <mxPoint x="800" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assign_rule" value="Assignment history is retained; the application must enforce no more than one assignment with ended_at IS NULL per ticket." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;align=left;verticalAlign=middle;spacing=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="925" y="420" width="460" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="u2" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;users (reference)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK user_id : INT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="95" y="555" width="330" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;tickets (reference)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK ticket_id : INT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="95" y="700" width="330" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="events" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;ticket_events&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK event_id : INT&lt;br&gt;FK ticket_id : INT → tickets&lt;br&gt;FK actor_user_id : INT → users (nullable)&lt;br&gt;event_type : VARCHAR(50)&lt;br&gt;old_status : ENUM (nullable)&lt;br&gt;new_status : ENUM (nullable)&lt;br&gt;event_note : TEXT (nullable)&lt;br&gt;created_at : DATETIME" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="925" y="535" width="460" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="u_event" value="actor_user_id (optional)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.5;entryY=0.3;" edge="1" parent="1" source="u2" target="events">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="608" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_event" value="ticket_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.5;entryY=0.91;" edge="1" parent="1" source="t2" target="events">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="u3" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;users (reference)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK user_id : INT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="95" y="960" width="330" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="&lt;b&gt;&lt;font color=&quot;#1e3a8a&quot; style=&quot;font-size:17px&quot;&gt;audit_logs&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK audit_id : BIGINT&lt;br&gt;FK actor_user_id : INT → users (nullable)&lt;br&gt;action : VARCHAR(80)&lt;br&gt;entity_type : VARCHAR(50)&lt;br&gt;entity_id : BIGINT (nullable)&lt;br&gt;details : TEXT (nullable)&lt;br&gt;created_at : DATETIME" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1.5;align=left;verticalAlign=top;spacing=12;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="925" y="868" width="460" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="u_audit" value="actor_user_id (optional)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#334155;labelBackgroundColor=#ffffff;exitX=1;entryX=0;exitY=0.5;entryY=0.55;" edge="1" parent="1" source="u3" target="audit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="1013" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="&lt;b&gt;Modeling notes:&lt;/b&gt; The users and tickets reference boxes represent the same tables on page 1. Nullable actor_user_id supports system-generated events. audit_logs.entity_id is an optional application-level reference, not a database foreign key. Status values match tickets.status." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;align=left;verticalAlign=middle;spacing=10;fontSize=13;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="95" y="1109" width="1290" height="60" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

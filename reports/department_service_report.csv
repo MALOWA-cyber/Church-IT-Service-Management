@@ -1,0 +1,10 @@
+﻿support_department,total_tickets,unresolved_tickets,completed_tickets,completion_rate_pct,critical_unresolved,high_unresolved,avg_resolution_hours
+Children's Ministry,0,0,0,,0,0,
+Church Administration,0,0,0,,0,0,
+Finance,0,0,0,,0,0,
+Hospitality,0,0,0,,0,0,
+IT Department,6,4,2,33.3,0,1,3
+Media and Livestreaming,3,1,2,66.7,0,1,1.82
+Pastoral Office,0,0,0,,0,0,
+Security,1,1,0,0,0,1,
+Sound and Audio-Visual,3,2,1,33.3,0,1,3

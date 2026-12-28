@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Service reports | Church IT Support{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+<header class="page-head">
+  <div><h1>Service reports</h1><p class="muted">Organization-wide aggregate analysis · Synthetic demonstration data</p></div>
+  <form method="post" action="{{ url_for('report_export') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="primary" type="submit">Export department CSV</button>
+  </form>
+</header>
+<section class="metrics">
+ <article class="metric"><label>Total tickets</label><strong>{{ totals.total }}</strong></article>
+ <article class="metric"><label>Unresolved</label><strong class="amber">{{ totals.unresolved }}</strong></article>
+ <article class="metric"><label>Completed</label><strong class="green">{{ totals.completed }}</strong></article>
+ <article class="metric"><label>Completion rate</label><strong>{{ totals.rate }}%</strong></article>
+ <article class="metric"><label>High / critical unresolved</label><strong>{{ totals.high_open + totals.critical_open }}</strong></article>
+</section>
+<section class="panel">
+ <h2>Department performance</h2>
+ <div class="table-wrap">
+ <table><thead><tr><th>Support department</th><th>Total</th><th>Unresolved</th><th>Completed</th><th>Completion rate</th><th>Critical unresolved</th><th>High unresolved</th><th>Avg. resolution (hrs)</th></tr></thead>
+ <tbody>{% for d in departments %}<tr>
+ <td>{{ d.department_name }}</td><td>{{ d.total }}</td><td>{{ d.unresolved }}</td><td>{{ d.completed }}</td>
+ <td>{{ (d.rate|string + '%') if d.rate is not none else '—' }}</td><td>{{ d.critical_open }}</td><td>{{ d.high_open }}</td><td>{{ d.avg_hours if d.avg_hours is not none else '—' }}</td>
+ </tr>{% endfor %}</tbody></table>
+ </div>
+ <p class="muted form-note">Completed includes Resolved and Closed. Averages use creation-to-resolution timestamps. Departments without applicable data show a dash.</p>
+</section>
+{% for title,group in [('Tickets by category',categories),('Tickets by status',statuses),('Tickets by priority',priorities)] %}
+<section class="panel">
+ <h2>{{ title }}</h2>
+ {% for item in group %}
+ <div class="bar-row" style="grid-template-columns:minmax(105px,250px) 1fr 32px">
+   <span>{{ item.label }}</span><div class="bar-track"><div class="bar-fill" style="width:{{ item.width }}%"></div></div><strong>{{ item.amount }}</strong>
+ </div>
+ {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

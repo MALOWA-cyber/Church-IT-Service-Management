@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Equipment inventory | Church IT Support{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+<header class="page-head">
+  <div><h1>Equipment inventory</h1><p class="muted">Synthetic equipment records across departments</p></div>
+  <a class="action-link" href="{{ url_for('asset_form') }}">+ Register equipment</a>
+</header>
+<section class="metrics" aria-label="Inventory metrics">
+  <article class="metric"><label>Total equipment</label><strong>{{ inventory|length }}</strong></article>
+  {% for status, count in summary.items() %}
+  <article class="metric"><label>{{ status }}</label><strong>{{ count }}</strong></article>
+  {% endfor %}
+</section>
+<section class="panel">
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Asset tag</th><th>Equipment</th><th>Type</th><th>Department</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for a in inventory %}
+      <tr><td>{{ a.asset_tag }}</td><td>{{ a.asset_name }}</td><td>{{ a.asset_type }}</td><td>{{ a.department_name }}</td><td>{{ a.location }}</td>
+        <td><span class="pill {% if a.status == 'Operational' %}status-resolved{% elif a.status == 'Maintenance' %}status-in-progress{% endif %}">{{ a.status }}</span></td>
+        <td><a class="ticket-link" href="{{ url_for('asset_form', asset_id=a.asset_id) }}">Edit</a></td></tr>
+      {% else %}<tr><td colspan="7">No equipment registered.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

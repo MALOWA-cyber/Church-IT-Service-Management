@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.ticket_id }} | Church IT Support{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+<header class="page-head">
+  <div><span class="eyebrow">Ticket #{{ ticket.ticket_id }}</span><h1>{{ ticket.subject }}</h1></div>
+  <span class="pill status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span>
+</header>
+<section class="panel">
+  <dl class="detail-grid">
+    <div><dt>Category</dt><dd>{{ ticket.category_name }}</dd></div>
+    <div><dt>Support department</dt><dd>{{ ticket.department_name }}</dd></div>
+    <div><dt>Priority</dt><dd><span class="pill priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></dd></div>
+    <div><dt>Created</dt><dd>{{ ticket.created_at }}</dd></div>
+    <div><dt>Assigned technician</dt><dd>{{ assignment.full_name if assignment else 'No active assignment' }}</dd></div>
+  </dl>
+  <h2>Description</h2><p class="ticket-description">{{ ticket.description }}</p>
+  {% if ticket.resolution_summary %}<h2>Resolution</h2><p class="ticket-description">{{ ticket.resolution_summary }}</p>{% endif %}
+</section>
+{% if supervisor and ticket.status in ['Open','Assigned','In Progress'] %}
+<section class="panel ticket-form-panel">
+  <h2>Review and assign ticket</h2>
+  {% if candidates %}
+  <form class="ticket-form" method="post" action="{{ url_for('ticket_workflow', ticket_id=ticket.ticket_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="assign">
+    <label for="priority">Priority</label>
+    <select name="priority" id="priority" required>
+      {% for p in priorities %}<option {% if p == ticket.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}
+    </select>
+    <label for="technician_id">Technician</label>
+    <select name="technician_id" id="technician_id" required>
+      <option value="">Select an active technician</option>
+      {% for c in candidates %}<option value="{{ c.user_id }}" {% if assignment and assignment.assigned_to == c.user_id %}selected{% endif %}>{{ c.full_name }}</option>{% endfor %}
+    </select>
+    <div><button class="primary" type="submit">{{ 'Update assignment' if assignment else 'Assign ticket' }}</button></div>
+  </form>
+  {% else %}<p class="muted">No active technicians found in this department. Activate a synthetic technician account first.</p>{% endif %}
+</section>
+{% endif %}
+{% if technician and ticket.status == 'Assigned' %}
+<section class="panel">
+  <h2>Technician actions</h2>
+  <form method="post" action="{{ url_for('ticket_workflow', ticket_id=ticket.ticket_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="start">
+    <button class="primary" type="submit">Start work</button>
+  </form>
+</section>
+{% elif technician and ticket.status == 'In Progress' %}
+<section class="panel ticket-form-panel">
+  <h2>Document resolution</h2>
+  <form class="ticket-form" method="post" action="{{ url_for('ticket_workflow', ticket_id=ticket.ticket_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="resolve">
+    <label for="resolution">Resolution summary</label>
+    <textarea id="resolution" name="resolution" rows="5" required minlength="10" maxlength="4000" placeholder="Describe the simulated troubleshooting and outcome."></textarea>
+    <div><button class="primary" type="submit">Mark resolved</button></div>
+  </form>
+</section>
+{% endif %}
+{% if supervisor and ticket.status == 'Resolved' %}
+<section class="panel">
+  <h2>Review resolution</h2>
+  <p class="muted">After confirming the documented resolution, close the ticket.</p>
+  <form method="post" action="{{ url_for('ticket_workflow', ticket_id=ticket.ticket_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="close">
+    <button class="primary" type="submit">Close ticket</button>
+  </form>
+</section>
+{% endif %}
+<section class="panel">
+  <h2>Ticket history</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Activity</th><th>Status transition</th><th>Recorded</th></tr></thead>
+    <tbody>
+      {% for event in events %}
+      <tr><td>{{ event.event_type|replace('_',' ')|title }}</td><td>{{ event.old_status or '—' }} → {{ event.new_status or '—' }}</td><td>{{ event.created_at }}</td></tr>
+      {% else %}<tr><td colspan="3" class="muted">No history recorded.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

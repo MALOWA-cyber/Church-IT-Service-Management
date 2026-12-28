@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if asset_id else 'Register' }} equipment | Church IT Support{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('assets') }}">← Back to inventory</a>
+<header class="page-head"><div><h1>{{ 'Edit equipment' if asset_id else 'Register equipment' }}</h1><p class="muted">Use synthetic identifiers and locations only.</p></div></header>
+<section class="panel ticket-form-panel">
+  <form method="post" class="ticket-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="asset_tag">Unique asset tag</label>
+    <input id="asset_tag" name="asset_tag" required minlength="2" maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{1,49}" value="{{ asset.get('asset_tag','') }}" placeholder="DEMO-CAM-099">
+    <label for="asset_name">Equipment name</label>
+    <input id="asset_name" name="asset_name" required minlength="2" maxlength="120" value="{{ asset.get('asset_name','') }}">
+    <label for="asset_type">Equipment type</label>
+    <input id="asset_type" name="asset_type" required minlength="2" maxlength="80" value="{{ asset.get('asset_type','') }}">
+    <label for="department_id">Department</label>
+    <select id="department_id" name="department_id" required>
+      <option value="">Select a department</option>
+      {% for d in departments %}<option value="{{ d.department_id }}" {% if asset.get('department_id','')|string == d.department_id|string %}selected{% endif %}>{{ d.department_name }}</option>{% endfor %}
+    </select>
+    <label for="location">Location</label>
+    <input id="location" name="location" required minlength="2" maxlength="120" value="{{ asset.get('location','') }}">
+    <label for="status">Equipment status</label>
+    <select id="status" name="status" required>
+      {% for s in statuses %}<option {% if asset.get('status','Operational') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <div><button class="primary" type="submit">Save equipment</button></div>
+  </form>
+</section>
+{% endblock %}

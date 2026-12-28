@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}New support ticket | Church IT Support{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+<header class="page-head"><div><h1>New support ticket</h1><p class="muted">Report a technical issue using synthetic test information.</p></div></header>
+<section class="panel ticket-form-panel">
+  <form method="post" class="ticket-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="subject">Subject</label>
+    <input id="subject" name="subject" required minlength="5" maxlength="150" value="{{ request.form.get('subject', '') }}" placeholder="Briefly describe the issue">
+    <label for="category_id">Issue category</label>
+    <select id="category_id" name="category_id" required>
+      <option value="">Select a category</option>
+      {% for c in categories %}
+      <option value="{{ c.category_id }}" {% if request.form.get('category_id') == c.category_id|string %}selected{% endif %}>{{ c.category_name }} — {{ routing[c.category_name] }}</option>
+      {% endfor %}
+    </select>
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="6" required minlength="10" maxlength="4000" placeholder="Describe what happened and how the issue affects the service.">{{ request.form.get('description', '') }}</textarea>
+    <p class="muted form-note">Tickets begin as Open with Medium priority. A supervisor will review the priority. The category determines the support department.</p>
+    <aside class="notice">For immediate electrical or safety hazards, notify authorized personnel directly. Do not rely on this prototype for emergency response.</aside>
+    <div><button class="primary" type="submit">Submit ticket</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Manage account | Church IT Support{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('users') }}">← Back to user management</a>
+<header class="page-head"><div><h1>{{ 'Manage account' if user_id else 'Register user' }}</h1><p class="muted">Synthetic identities only. Administrator accounts are protected.</p></div></header>
+<section class="panel ticket-form-panel"><form method="post" class="ticket-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="full_name">Full name</label><input id="full_name" name="full_name" required minlength="2" maxlength="120" value="{{ account.get('full_name','') }}">
+<label for="email">Demo email</label><input id="email" name="email" type="email" required maxlength="255" value="{{ account.get('email','') }}" placeholder="demo@example.invalid">
+<label for="role_id">Role</label><select id="role_id" name="role_id" required><option value="">Select role</option>{% for id,name in roles.items() %}<option value="{{ id }}" {% if account.get('role_id','')|string == id %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+<label for="department_id">Department</label><select id="department_id" name="department_id" required><option value="">Select department</option>{% for d in departments %}<option value="{{ d.department_id }}" {% if account.get('department_id','')|string == d.department_id|string %}selected{% endif %}>{{ d.department_name }}</option>{% endfor %}</select>
+<label for="is_active">Account status</label><select id="is_active" name="is_active"><option value="1" {% if account.get('is_active',1)|string in ['1','True'] %}selected{% endif %}>Active</option><option value="0" {% if account.get('is_active',1)|string in ['0','False'] %}selected{% endif %}>Disabled</option></select>
+<label for="password">{{ 'New password (optional unless reactivating)' if user_id else 'Application password' }}</label>
+<input id="password" name="password" type="password" autocomplete="new-password" minlength="16" maxlength="256" {% if not user_id %}required{% endif %}>
+<label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="16" maxlength="256" {% if not user_id %}required{% endif %}>
+<p class="muted form-note">New passwords must be at least 16 characters. Passwords are never displayed or included in audit records.</p>
+<div><button class="primary" type="submit">Save user</button></div>
+</form></section>
+{% endblock %}
