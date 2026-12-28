@@ -70,4 +70,10 @@ Local HTTP only; no production hosting, disaster recovery validation, comprehens
 
 ## Credits
 
-Developed as a guided personal portfolio project using AI-assisted coding and hands-on local implementation and validation. No real organizational records are included.
+Developed by Ade (MALOWA-cyber) as an independent IT portfolio
+project demonstrating practical skills in systems analysis
+and design, database management, application development,
+access control, and IT service management.
+
+All organizational records are synthetic and intended
+for educational and demonstration purposes.
