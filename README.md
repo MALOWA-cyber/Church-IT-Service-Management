@@ -189,6 +189,6 @@ Faith Connect is an independent portfolio prototype, not an official service pla
 
 ## Author
 
-**MALOWA-cyber**
+**Adeniyi MALOWA-cyber**
 
-Information technology management and cybersecurity portfolio project showcasing business process analysis, relational database design, service management, access control, software development, reporting, and cloud deployment.
+Information technology management and cybersecurity portfolio project by Adeniyi showcasing business process analysis, relational database design, service management, access control, software development, reporting, and cloud deployment.
