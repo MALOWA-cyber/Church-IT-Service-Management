@@ -70,7 +70,7 @@ Local HTTP only; no production hosting, disaster recovery validation, comprehens
 
 ## Credits
 
-Developed by Ade (MALOWA-cyber) as an independent IT portfolio
+Developed by Adeniyi (MALOWA-cyber) as an independent IT portfolio
 project demonstrating practical skills in systems analysis
 and design, database management, application development,
 access control, and IT service management.
