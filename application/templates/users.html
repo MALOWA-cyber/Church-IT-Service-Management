@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% block title %}User management | Church IT Support{% endblock %}
+{% block title %}User management | Faith Connect{% endblock %}
 {% block body %}
 <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
-<header class="page-head"><div><h1>User management</h1><p class="muted">Synthetic accounts and role-based permissions</p></div><a class="action-link" href="{{ url_for('user_form') }}">+ Register user</a></header>
+<header class="page-head"><div><h1>User management</h1><p class="muted">Synthetic accounts and role-based permissions</p></div>{% if not config.PUBLIC_DEMO %}<a class="action-link" href="{{ url_for('user_form') }}">+ Register user</a>{% endif %}</header>
 <section class="metrics">
  <article class="metric"><label>Total accounts</label><strong>{{ accounts|length }}</strong></article>
  <article class="metric"><label>Active accounts</label><strong>{{ active }}</strong></article>
  <article class="metric"><label>Disabled accounts</label><strong>{{ accounts|length - active }}</strong></article>
 </section>
 <section class="panel"><div class="table-wrap"><table>
-<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Action</th></tr></thead>
+<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th>{% if not config.PUBLIC_DEMO %}<th>Action</th>{% endif %}</tr></thead>
 <tbody>{% for u in accounts %}<tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.role_name }}</td><td>{{ u.department_name }}</td>
 <td><span class="pill {{ 'status-resolved' if u.is_active else 'status-in-progress' }}">{{ 'Active' if u.is_active else 'Disabled' }}</span></td>
-<td>{% if u.role_name != 'System Administrator' and u.email.endswith('@example.invalid') %}<a class="ticket-link" href="{{ url_for('user_form',user_id=u.user_id) }}">Manage</a>{% else %}<span class="muted">Protected</span>{% endif %}</td></tr>{% endfor %}</tbody>
+{% if not config.PUBLIC_DEMO %}<td>{% if u.role_name != 'System Administrator' and u.email.endswith('@example.invalid') %}<a class="ticket-link" href="{{ url_for('user_form',user_id=u.user_id) }}">Manage</a>{% else %}<span class="muted">Protected</span>{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody>
 </table></div></section>
 {% endblock %}

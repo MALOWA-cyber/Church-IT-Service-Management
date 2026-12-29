@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Service reports | Church IT Support{% endblock %}
+{% block title %}Service reports | Faith Connect{% endblock %}
 {% block body %}
 <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
 <header class="page-head">
@@ -27,14 +27,16 @@
  </div>
  <p class="muted form-note">Completed includes Resolved and Closed. Averages use creation-to-resolution timestamps. Departments without applicable data show a dash.</p>
 </section>
+<div class="report-charts">
 {% for title,group in [('Tickets by category',categories),('Tickets by status',statuses),('Tickets by priority',priorities)] %}
 <section class="panel">
  <h2>{{ title }}</h2>
  {% for item in group %}
- <div class="bar-row" style="grid-template-columns:minmax(105px,250px) 1fr 32px">
-   <span>{{ item.label }}</span><div class="bar-track"><div class="bar-fill" style="width:{{ item.width }}%"></div></div><strong>{{ item.amount }}</strong>
+ <div class="bar-row report-bar">
+   <span>{{ item.label }}</span><div class="bar-track"><div class="bar-fill fill-{{ item.label|lower|replace(' ', '-') }}" style="width:{{ item.width }}%"></div></div><strong>{{ item.amount }}</strong>
  </div>
  {% endfor %}
 </section>
 {% endfor %}
+</div>
 {% endblock %}

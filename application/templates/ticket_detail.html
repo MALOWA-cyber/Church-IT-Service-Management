@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Ticket #{{ ticket.ticket_id }} | Church IT Support{% endblock %}
+{% block title %}Ticket #{{ ticket.ticket_id }} | Faith Connect{% endblock %}
 {% block body %}
 <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
 <header class="page-head">
@@ -17,7 +17,7 @@
   <h2>Description</h2><p class="ticket-description">{{ ticket.description }}</p>
   {% if ticket.resolution_summary %}<h2>Resolution</h2><p class="ticket-description">{{ ticket.resolution_summary }}</p>{% endif %}
 </section>
-{% if supervisor and ticket.status in ['Open','Assigned','In Progress'] %}
+{% if not config.PUBLIC_DEMO and supervisor and ticket.status in ['Open','Assigned','In Progress'] %}
 <section class="panel ticket-form-panel">
   <h2>Review and assign ticket</h2>
   {% if candidates %}
@@ -38,7 +38,7 @@
   {% else %}<p class="muted">No active technicians found in this department. Activate a synthetic technician account first.</p>{% endif %}
 </section>
 {% endif %}
-{% if technician and ticket.status == 'Assigned' %}
+{% if not config.PUBLIC_DEMO and technician and ticket.status == 'Assigned' %}
 <section class="panel">
   <h2>Technician actions</h2>
   <form method="post" action="{{ url_for('ticket_workflow', ticket_id=ticket.ticket_id) }}">
@@ -47,7 +47,7 @@
     <button class="primary" type="submit">Start work</button>
   </form>
 </section>
-{% elif technician and ticket.status == 'In Progress' %}
+{% elif not config.PUBLIC_DEMO and technician and ticket.status == 'In Progress' %}
 <section class="panel ticket-form-panel">
   <h2>Document resolution</h2>
   <form class="ticket-form" method="post" action="{{ url_for('ticket_workflow', ticket_id=ticket.ticket_id) }}">
@@ -59,7 +59,7 @@
   </form>
 </section>
 {% endif %}
-{% if supervisor and ticket.status == 'Resolved' %}
+{% if not config.PUBLIC_DEMO and supervisor and ticket.status == 'Resolved' %}
 <section class="panel">
   <h2>Review resolution</h2>
   <p class="muted">After confirming the documented resolution, close the ticket.</p>

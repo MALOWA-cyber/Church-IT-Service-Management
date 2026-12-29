@@ -1,29 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Dashboard | Church IT Support{% endblock %}
+{% block title %}Dashboard | Faith Connect{% endblock %}
 {% block body %}
 <header class="page-head">
-  <div><span class="eyebrow">{{ g.user.department_name }}</span><h1>Service dashboard</h1><p class="muted">{{ scope }}</p></div>
-  {% if role == "Requester" %}
+  <div><span class="eyebrow">{{ g.user.department_name }}</span><h1>Service dashboard</h1><p class="muted">Welcome, {{ g.user.full_name }}. {{ scope }}.</p></div>
+  {% if role == "Requester" and not config.PUBLIC_DEMO %}
   <a class="action-link" href="{{ url_for('new_ticket') }}">+ New support ticket</a>
   {% else %}
-  <span class="tag">Local prototype</span>
+  <span class="tag">{{ 'Public demo' if config.PUBLIC_DEMO else 'Local prototype' }}</span>
   {% endif %}
 </header>
 <section class="metrics" aria-label="Ticket metrics">
-  <article class="metric"><label>Total tickets</label><strong>{{ summary.total }}</strong></article>
-  <article class="metric"><label>Unresolved</label><strong class="amber">{{ summary.unresolved }}</strong></article>
-  <article class="metric"><label>Completed</label><strong class="green">{{ summary.completed }}</strong></article>
-  <article class="metric"><label>Completion rate</label><strong>{{ summary.rate }}%</strong></article>
+  <article class="metric metric-blue"><label>Total tickets</label><strong>{{ summary.total }}</strong></article>
+  <article class="metric metric-red"><label>Unresolved</label><strong class="amber">{{ summary.unresolved }}</strong></article>
+  <article class="metric metric-green"><label>Completed</label><strong class="green">{{ summary.completed }}</strong></article>
+  <article class="metric metric-completion"><label>Completion rate</label><strong>{{ summary.rate }}%</strong><div class="mini-progress" aria-hidden="true"><span style="width:{{ summary.rate }}%"></span></div></article>
   <article class="metric"><label>Avg. resolution time</label><strong>{{ summary.avg_hours if summary.avg_hours is not none else '—' }}{% if summary.avg_hours is not none %}<small> hrs</small>{% endif %}</strong></article>
 </section>
-<section class="panel">
+<div class="dashboard-charts">
+<section class="panel status-chart">
   <h2>Tickets by status</h2>
   {% for item in distribution %}
   <div class="bar-row">
-    <span>{{ item.status }}</span><div class="bar-track"><div class="bar-fill" style="width: {{ item.width }}%"></div></div><strong>{{ item.count }}</strong>
+    <span>{{ item.status }}</span><div class="bar-track"><div class="bar-fill fill-{{ item.status|lower|replace(' ', '-') }}" style="width: {{ item.width }}%"></div></div><strong>{{ item.count }}</strong>
   </div>
   {% endfor %}
 </section>
+<section class="panel completion-panel">
+  <h2>Ticket completion</h2>
+  <div class="completion-ring" style="--completion:{{ summary.rate }}%" aria-hidden="true"><div><strong>{{ summary.rate }}%</strong><small>Completed</small></div></div>
+  <div class="completion-legend"><span><i class="legend-dot"></i> Completed <strong>{{ summary.completed }}</strong></span><span><i class="legend-dot remaining"></i> Unresolved <strong>{{ summary.unresolved }}</strong></span></div>
+</section>
+</div>
 {% if role != "Church Management" %}
 <section class="panel">
   <div class="panel-title"><h2>Recent support tickets</h2><span class="muted">Showing up to 20</span></div>

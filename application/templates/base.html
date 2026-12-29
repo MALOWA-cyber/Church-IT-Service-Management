@@ -3,37 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Church IT Support{% endblock %}</title>
+  <meta name="theme-color" content="#12264d">
+  <title>{% block title %}Faith Connect{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='faith-connect-favicon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">IT</span><span>Church IT Support</span></a>
-    {% if g.user %}
-    <div class="account">
-      {% if g.user.role_name in ["System Administrator","Church Management"] %}
-      <a href="{{ url_for('reports') }}" style="color:white;font-weight:650">Service reports</a>
-      {% endif %}
-      {% if g.user.role_name == "System Administrator" %}
-      <a href="{{ url_for('users') }}" style="color:white;font-weight:650">User management</a>
-      {% endif %}
-      {% if g.user.role_name == "System Administrator" %}
-      <a href="{{ url_for('assets') }}" style="color:white;font-weight:650">Equipment inventory</a>
-      {% endif %}
-      <div><strong>{{ g.user.full_name }}</strong><small>{{ g.user.role_name }}</small></div>
-      <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="secondary" type="submit">Sign out</button>
-      </form>
-    </div>
+  {% set signed_in = g.user and request.endpoint != 'login' %}
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="app-shell {{ 'with-sidebar' if signed_in else 'welcome-shell' }}">
+    {% if signed_in %}
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <img src="{{ url_for('static', filename='faith-connect-logo.png') }}" alt="" width="44" height="44">
+        <span><strong>Faith Connect</strong><small>Connected Ministry</small></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ['dashboard','index','ticket_detail'] %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span> Service dashboard</a>
+        {% if g.user.role_name == 'Requester' and not config.PUBLIC_DEMO %}
+        <a href="{{ url_for('new_ticket') }}" {% if request.endpoint == 'new_ticket' %}aria-current="page"{% endif %}><span aria-hidden="true">＋</span> New support ticket</a>
+        {% endif %}
+        {% if g.user.role_name in ["System Administrator","Church Management"] %}
+        <a href="{{ url_for('reports') }}" {% if request.endpoint == 'reports' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span> Service reports</a>
+        {% endif %}
+        {% if g.user.role_name == "System Administrator" %}
+        <a href="{{ url_for('assets') }}" {% if request.endpoint in ['assets','asset_form'] %}aria-current="page"{% endif %}><span aria-hidden="true">▣</span> Equipment inventory</a>
+        <a href="{{ url_for('users') }}" {% if request.endpoint in ['users','user_form'] %}aria-current="page"{% endif %}><span aria-hidden="true">◎</span> User management</a>
+        {% endif %}
+        {% if config.PUBLIC_DEMO %}
+        <a href="{{ url_for('login') }}"><span aria-hidden="true">⇄</span> Switch demo role</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile"><span class="avatar" aria-hidden="true">{{ g.user.full_name[:1]|upper }}</span><div><strong>{{ g.user.full_name }}</strong><small>{{ g.user.role_name }}</small></div></div>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="secondary signout" type="submit">{{ 'Exit demo' if config.PUBLIC_DEMO else 'Sign out' }}</button>
+        </form>
+      </div>
+    </aside>
     {% endif %}
-  </header>
-  <main class="{% block main_class %}main{% endblock %}">
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-      <div class="alert {{ category }}" role="alert">{{ message }}</div>
-    {% endfor %}
-    {% block body %}{% endblock %}
-  </main>
-  <footer>Independent portfolio prototype · Synthetic demonstration data</footer>
+    <div class="content-shell">
+      <header class="topbar">
+        {% if signed_in %}
+          <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" hidden>☰ <span>Menu</span></button>
+          <div class="topbar-label">IT Service &amp; Support</div>
+        {% else %}
+          <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='faith-connect-logo.png') }}" alt="" width="42" height="42"><span><strong>Faith Connect</strong><small>Connected Ministry</small></span></a>
+        {% endif %}
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" hidden><span aria-hidden="true" class="theme-symbol">☾</span> <span class="theme-label">Dark mode</span></button>
+      </header>
+      <main id="main-content" class="{% block main_class %}main{% endblock %}">
+        {% if config.PUBLIC_DEMO and signed_in %}<div class="alert success" role="status"><span class="demo-indicator" aria-hidden="true"></span> Public demo · Read-only synthetic data. Switch roles to explore different permissions.</div>{% endif %}
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert {{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+        {% block body %}{% endblock %}
+      </main>
+      <footer>Faith Connect · Independent portfolio prototype · Synthetic demonstration data</footer>
+    </div>
+  </div>
 </body>
 </html>

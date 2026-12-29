@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Live demo | Faith Connect{% endblock %}
+{% block main_class %}login-shell{% endblock %}
+{% block body %}
+<section class="welcome-card">
+  <div class="welcome-intro">
+    <img class="welcome-logo" src="{{ url_for('static', filename='faith-connect-logo.png') }}" alt="" width="86" height="86">
+    <h1>Faith Connect</h1>
+    <p class="welcome-tagline">Connected Ministry</p>
+    <p>One place to manage technology support, equipment, and service requests across ministry teams.</p>
+    <div class="welcome-features"><span>Service desk</span><span>Equipment inventory</span><span>Role-based access</span></div>
+  </div>
+  <div class="login-card">
+    <h2>Explore the live demo</h2>
+    <p class="muted">Choose a fictional role and explore its dashboard and authorized records. No password is required.</p>
+    <form method="post" action="{{ url_for('demo_enter') }}" class="login-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="role">Demo role</label>
+      <select name="role" id="role" required>
+        {% for role in roles %}<option{% if role == 'System Administrator' %} selected{% endif %}>{{ role }}</option>{% endfor %}
+      </select>
+      <button class="primary" type="submit">Explore dashboard <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="demo-note"><span class="demo-indicator" aria-hidden="true"></span> Read-only demo · Synthetic records only</p>
+    {% if g.user %}<a class="back-link" href="{{ url_for('dashboard') }}">← Return to dashboard</a>{% endif %}
+  </div>
+</section>
+{% endblock %}
