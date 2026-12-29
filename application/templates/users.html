@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}User management | Church IT Support{% endblock %}
+{% block title %}User management | Faith Connect{% endblock %}
 {% block body %}
 <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
 <header class="page-head"><div><h1>User management</h1><p class="muted">Synthetic accounts and role-based permissions</p></div>{% if not config.PUBLIC_DEMO %}<a class="action-link" href="{{ url_for('user_form') }}">+ Register user</a>{% endif %}</header>
