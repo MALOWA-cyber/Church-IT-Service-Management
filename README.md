@@ -187,6 +187,17 @@ For an existing local setup, initialize the synthetic database with the project 
 
 Faith Connect is an independent portfolio prototype, not an official service platform of any church or organization. Future enhancements could include notification delivery, service-level agreement tracking, equipment-to-ticket linkage, broader automated integration testing, and production-grade authentication and recovery.
 
+## Technical Documentation
+
+- [System Architecture](diagrams/System_Architecture_Diagram.drawio)
+- [Entity Relationship Diagram](diagrams/Church_IT_Service_Management_ERD.drawio)
+- [As-Is Business Process](diagrams/As_Is_Activity_Diagram.drawio)
+- [To-Be Business Process](diagrams/To_Be_Activity_Diagram.drawio)
+- [UML Use Case Diagram](diagrams/UML_Use_Case_Diagram.drawio)
+- [Security Assessment](security/Security_Assessment.md)
+- [System Test Report](testing/System_Test_Report.md)
+- [SQL Verification Scripts](testing/)
+
 ## Author
 
 **Adeniyi MALOWA-cyber**
